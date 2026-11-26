@@ -1,0 +1,19 @@
+# 编译产物
+*.exe
+*.o
+*.obj
+*.ilk
+*.pdb
+
+# 运行时生成的文件
+best.txt
+selftest_ok.txt
+
+# 截图 / 临时文件
+*.bmp
+*.png
+
+# 编辑器
+.vscode/
+.idea/
+*.swp
