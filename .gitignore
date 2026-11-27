@@ -5,13 +5,13 @@
 *.ilk
 *.pdb
 
-# 运行时生成的文件
+# 运行时生成的文件（最高分存档、自检结果）
 best.txt
+*_best.txt
 selftest_ok.txt
 
-# 截图 / 临时文件
+# 临时截图（screenshots/ 下的 PNG 是要提交的展示图，不忽略）
 *.bmp
-*.png
 
 # 编辑器
 .vscode/

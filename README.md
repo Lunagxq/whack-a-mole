@@ -1,100 +1,122 @@
-# 打地鼠（Whack-a-Mole）— 纯 C 语言 + Win32 GDI 手写实现
+# 四个 C 语言小游戏 · Win32 GDI 手写
 
-一个用 **C 语言** 从零写的桌面小游戏：地鼠从草地的洞里随机冒头，玩家用锤子砸，30 秒一局，连击越高每只给的分数越多。
+一个用 **C 语言** 写的桌面小游戏合集：贪吃蛇、打砖块、2048、打地鼠。
 
-整个游戏**不依赖任何引擎、不加载任何外部图片和素材**——天空、太阳、云、草地、小花、地鼠、木锤全部由代码用 GDI 画出来（椭圆、贝塞尔曲线、渐变色块），所以整个仓库只有 3 个源文件，编译出来就是一个 36KB 的 exe。
+四个游戏全部**不依赖任何游戏引擎、不加载任何外部图片和素材**——天空、草地、地鼠、锤子、砖块、星星、方块、数字，全是用 GDI 的圆、圆角矩形、椭圆、线段一行一行画出来的。所以整个仓库只有 4 个 `.c` 文件加一个 `.h`，编译出来每个都是几十 KB 的 exe，双击就能玩。
 
-## 功能
+| 贪吃蛇 | 打砖块 |
+| :---: | :---: |
+| ![贪吃蛇](screenshots/snake.png) | ![打砖块](screenshots/breakout.png) |
 
-- 3×3 共 9 个洞，地鼠随机冒头，冒出/缩回有过渡动画
-- 木锤跟随鼠标，按下左键有一次"抬起 → 砸下"的挥击动画，锤头落到最低点才判定命中
-- 命中加分：`得分 = 10 + 当前连击数 × 2`，连击越高每只越值钱；砸空则连击清零，地上留一团土
-- 浮动 "+10" 分数飘字、命中冲击特效
-- 一局 30 秒，倒计时进度条，越到后面地鼠冒得越快（间隔从 780ms 递减到 360ms）
-- 最高分自动写入 `best.txt`，关掉再开还在
-- 双缓冲绘制（先画到内存位图再整体贴到窗口），画面不闪烁
-- 2 倍超采样：画布按 2 倍分辨率绘制后再用 `HALFTONE` 缩回窗口尺寸，边缘更平滑
+| 2048 | 打地鼠 |
+| :---: | :---: |
+| ![2048](screenshots/game2048.png) | ![打地鼠](screenshots/whack-a-mole.png) |
 
-## 运行环境
+## 游戏与操作
 
-- Windows（用到 Win32 API，仅 Windows 可编译运行）
-- 任意一个 C 编译器：MinGW-w64 的 gcc、TCC、或者 Visual Studio 的 MSVC
+| 游戏 | 玩法一句话 | 操作 | 源码位置 |
+| --- | --- | --- | --- |
+| 贪吃蛇 | 吃苹果变长，撞墙或撞到自己就结束 | 方向键 / WASD 转向，空格开局 | `games/snake/snake.c` |
+| 打砖块 | 用挡板接球，把 6 行砖块全打掉过关 | 鼠标移动挡板，左键 / 空格发球 | `games/breakout/breakout.c` |
+| 2048 | 相同数字撞在一起翻倍，合到 2048 | 方向键 / WASD 移动，空格重开 | `games/game2048/game2048.c` |
+| 打地鼠 | 砸冒头的地鼠，30 秒一局，连击加分 | 鼠标左键砸，空格开局 | `games/whack-a-mole/`（main.c + mole.c + game.h） |
 
-## 编译
+每个游戏里按 `Esc` 都是退出。最高分会自动存在 exe 旁边的 txt 里，关掉再开还在。
 
-三种方式任选一种，在仓库根目录执行。
+## 编译环境
 
-**方式一：gcc / MinGW-w64（推荐）**
+- Windows（全部用 Win32 API，只能在 Windows 上编译运行）
+- 任意一个 C 编译器：MinGW-w64 的 `gcc`、`tcc`（Tiny C Compiler）、或者 Visual Studio 的 `MSVC`
+
+## 编译与运行命令
+
+每个游戏都在自己的目录里单独编译，编译完在同一个目录直接运行。下面三种编译器任选一种。
+
+> 三个链接参数的作用：`-lgdi32 -luser32 -lkernel32` 是画图和窗口要用的系统库；`-mwindows`（TCC 写 `-Wl,-subsystem=windows`、MSVC 写 `/SUBSYSTEM:WINDOWS`）告诉链接器这是窗口程序，运行时不会弹一个黑色命令行窗口。
+
+### 1. 贪吃蛇
 
 ```bash
+cd games/snake
+gcc snake.c -o snake.exe -lgdi32 -luser32 -lkernel32 -mwindows
+./snake.exe
+```
+
+TCC：`tcc snake.c -o snake.exe -lgdi32 -luser32 -lkernel32 -Wl,-subsystem=windows`
+MSVC：`cl snake.c /Fe:snake.exe /link user32.lib gdi32.lib /SUBSYSTEM:WINDOWS`
+
+### 2. 打砖块
+
+```bash
+cd games/breakout
+gcc breakout.c -o breakout.exe -lgdi32 -luser32 -lkernel32 -mwindows
+./breakout.exe
+```
+
+TCC：`tcc breakout.c -o breakout.exe -lgdi32 -luser32 -lkernel32 -Wl,-subsystem=windows`
+MSVC：`cl breakout.c /Fe:breakout.exe /link user32.lib gdi32.lib /SUBSYSTEM:WINDOWS`
+
+### 3. 2048
+
+```bash
+cd games/game2048
+gcc game2048.c -o game2048.exe -lgdi32 -luser32 -lkernel32 -mwindows
+./game2048.exe
+```
+
+TCC：`tcc game2048.c -o game2048.exe -lgdi32 -luser32 -lkernel32 -Wl,-subsystem=windows`
+MSVC：`cl game2048.c /Fe:game2048.exe /link user32.lib gdi32.lib /SUBSYSTEM:WINDOWS`
+
+### 4. 打地鼠
+
+```bash
+cd games/whack-a-mole
 gcc main.c mole.c -o whack-a-mole.exe -lgdi32 -luser32 -lkernel32 -mwindows
-```
-
-**方式二：TCC（Tiny C Compiler，体积小、编译快）**
-
-```bash
-tcc main.c mole.c -o whack-a-mole.exe -lgdi32 -luser32 -lkernel32 -Wl,-subsystem=windows
-```
-
-**方式三：Visual Studio 开发者命令行（MSVC）**
-
-```bash
-cl main.c mole.c /Fe:whack-a-mole.exe /link user32.lib gdi32.lib /SUBSYSTEM:WINDOWS
-```
-
-> `-mwindows` / `-Wl,-subsystem=windows` / `/SUBSYSTEM:WINDOWS` 的作用：告诉链接器这是一个窗口程序，运行时不弹出黑色命令行窗口。
-
-Windows 下也可以直接双击仓库里的 `build.bat`（内部就是上面第一条 gcc 命令）。
-
-> 说明：本仓库代码已在 **TCC（Tiny C Compiler）** 下用方式二实际编译通过，并在 `--selftest` 自检模式下运行验证过（1.2 秒自动跑完一局、模拟一次命中、把结果写进 `selftest_ok.txt`）。
-
-## 运行
-
-```bash
 ./whack-a-mole.exe
 ```
 
-或直接双击生成的 `whack-a-mole.exe`。
+TCC：`tcc main.c mole.c -o whack-a-mole.exe -lgdi32 -luser32 -lkernel32 -Wl,-subsystem:windows`
+MSVC：`cl main.c mole.c /Fe:whack-a-mole.exe /link user32.lib gdi32.lib /SUBSYSTEM:WINDOWS`
 
-## 操作
+### 一键全部编译（装了 gcc 的话）
 
-| 操作 | 效果 |
-| --- | --- |
-| 鼠标移动 | 锤子跟随鼠标 |
-| 鼠标左键 / 空格 | 开局、砸地鼠 |
-| 空格（结算后） | 再来一局 |
-| Esc | 退出游戏 |
+在仓库根目录双击 `build.bat`，或者命令行执行 `build.bat`，四个游戏会依次编译到各自的目录里。
 
-## 项目结构
+## 仓库结构
 
 ```
-whack-a-mole/
-├── main.c        窗口创建、消息循环、每帧调用更新与绘制（"窗口 + 循环 + 按键"）
-├── mole.c        全部游戏逻辑与画面绘制（背景、洞、地鼠、锤子、特效、计分、难度）
-├── game.h        数据结构与可调参数（窗口尺寸、洞的行列数、单局时长等）
-├── build.bat     一键编译脚本（gcc）
-├── README.md     本文件
-└── .gitignore
+.
+├── README.md                 本文件（游戏索引 + 编译命令）
+├── build.bat                 一键编译四个游戏
+├── screenshots/              四个游戏的运行截图
+└── games/
+    ├── snake/
+    │   └── snake.c           贪吃蛇（单文件）
+    ├── breakout/
+    │   └── breakout.c        打砖块（单文件）
+    ├── game2048/
+    │   └── game2048.c        2048（单文件）
+    └── whack-a-mole/
+        ├── main.c            窗口创建与主循环
+        ├── mole.c            画面绘制与游戏规则
+        ├── game.h            结构体与可调参数
+        └── README.md         这个游戏单独的说明
 ```
 
-三个文件的分工是刻意拆开的：`game.h` 只放"想改什么就改这里"的常量和结构体，`mole.c` 管画面和规则，`main.c` 只管窗口和主循环。以后想调单局时长、洞的数量、难度曲线，改 `game.h` 里的宏就行，不用动逻辑代码。
+## 各游戏的实现要点
 
-## 几个实现细节
+**共同部分**：四个游戏都是同样的骨架——开一个固定大小的窗口、跑一个 `PeekMessage` 消息循环、每帧按 `GetTickCount` 算出的时间差更新一次逻辑，再用**双缓冲**绘制（先画进内存位图，画完一次性贴到窗口，所以不闪）。画面先按 2 倍尺寸画，再用 `HALFTONE` 缩回窗口大小，等于做了一次超采样抗锯齿，圆角和斜线不会有明显锯齿。
 
-- **背景预渲染**：天空渐变、太阳光晕、云、草地、小花这些静态内容只在启动时画一次，存进一张内存位图，之后每帧直接贴图，省掉重复计算。
-- **地鼠状态机**：`隐藏 → 冒出 → 停留 → 缩回 → 被打晕`，用状态 + 计时器驱动，进度值 0~100 控制露出比例，所以地鼠是"钻出来"而不是突然出现。
-- **命中判定**：只在挥锤动画落到最低点那一帧判定一次（`swing_fired` 标志），避免一次点击被重复计分；判定用洞中心点附近的圆形范围。
-- **自检模式**：`whack-a-mole.exe --selftest` 会开一局、自动模拟一次命中，1.2 秒后退出并把结果写进 `selftest_ok.txt`。这是我用来在没有人操作的情况下确认"编译出来的程序真的能跑、加分链路是通的"。
+- **贪吃蛇**：蛇身是一个坐标数组，每走一步把身体往前挪一格。吃到苹果时长度 +1、移动间隔从 150ms 逐步减到 70ms，所以越吃越难。蛇身按位置做颜色渐变，蛇头带一对会跟着方向转的眼睛。
+- **打砖块**：球每一帧分 4 个子步移动，避免速度快的时候穿过砖块。撞砖块用"球心到矩形的最近点距离 < 半径"判断，再按穿透方向决定反弹哪一轴。挡板反弹角度由击中位置决定，越靠边角度越斜，所以能打出弧线。
+- **2048**：把 4×4 的移动统一成"抽出一条线 → 合并相同数字 → 补零 → 写回去"，四个方向只是取线的顺序不同，所以核心逻辑只有 20 行。新方块出现时有一下轻微的内缩动画。
+- **打地鼠**：地鼠用状态机（隐藏 → 冒出 → 停留 → 缩回 → 被打晕）加计时器驱动，露出比例 0~100 控制"钻出来"的过渡。打中判定只在挥锤动画落到最低点那一帧做一次，避免一次点击重复计分。
 
-## 开发方式
+## 关于开发方式
 
-这个项目是**在 AI 辅助下完成**的：我负责提出玩法需求和美术方向（比如"地鼠要圆头、锤子要有抬起再砸下的动作、砸空要在地上留一团土"），AI 负责把需求落成 C 代码、编译、跑起来截图给我看，反复几轮改到满意。
+这个仓库是**在 AI 辅助下完成**的：我提出需求和美术方向（比如"地鼠要圆头、锤子要有抬起再砸下的动作、砸空要在地上留一团土"），AI 负责把需求落成 C 代码、编译、跑起来截图给我看，反复几轮改到满意。
 
-我重点参与和读懂的部分：
-
-- 需求拆解：把"打地鼠"拆成 地鼠状态机 / 挥锤动画 / 命中判定 / 计分与连击 / 难度递增 / 存档 六块
-- 读懂并修改 `game.h` 里的参数（窗口大小、洞的行列数、单局秒数）验证参数化设计
-- 理解双缓冲和超采样为什么能解决闪烁与锯齿
+我参与并读懂的部分：需求拆解、`game.h` 里的参数化设计（改宏就能改洞的数量、单局秒数、窗口大小）、双缓冲和超采样为什么能解决闪烁与锯齿。
 
 ## 许可
 
