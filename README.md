@@ -46,6 +46,8 @@ cl main.c mole.c /Fe:whack-a-mole.exe /link user32.lib gdi32.lib /SUBSYSTEM:WIND
 
 Windows 下也可以直接双击仓库里的 `build.bat`（内部就是上面第一条 gcc 命令）。
 
+> 说明：本仓库代码已在 **TCC（Tiny C Compiler）** 下用方式二实际编译通过，并在 `--selftest` 自检模式下运行验证过（1.2 秒自动跑完一局、模拟一次命中、把结果写进 `selftest_ok.txt`）。
+
 ## 运行
 
 ```bash
